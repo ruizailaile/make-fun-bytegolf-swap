@@ -1,19 +1,14 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-
-const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-const name = readdirSync(inDir)[0];
-const text = readFileSync(inDir + '/' + name, 'utf8');
-
-function swapPairs(line: string): string {
-  const chars = [...line];
-  // Swap each adjacent pair; a trailing odd character stays put.
-  for (let i = 0; i + 1 < chars.length; i += 2) {
-    [chars[i], chars[i + 1]] = [chars[i + 1], chars[i]];
-  }
-  return chars.join('');
-}
-
-let answer = text.replace(/[^\n]+/g, swapPairs);
-if (answer !== '' && !answer.endsWith('\n')) answer += '\n';
-writeFileSync(outDir + '/' + name.replace(/\.in$/, '.out'), answer);
+import * as fs from 'node:fs';
+const srcDir = process.env.MAKEFUN_INPUT_DIR ?? '/input';
+const dstDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+const [entryName] = fs.readdirSync(srcDir);
+const rawText = fs.readFileSync(`${srcDir}/${entryName}`, 'utf8');
+const swapLine = (line: string): string => {
+  const glyphs = Array.from(line);
+  for (let pos = 0; pos + 1 < glyphs.length; pos += 2) {
+    const held = glyphs[pos]; glyphs[pos] = glyphs[pos + 1]; glyphs[pos + 1] = held;
+  } return glyphs.join('');
+};
+let swappedText = rawText.replace(/[^\n]+/g, (line) => swapLine(line));
+if (swappedText && !swappedText.endsWith('\n')) swappedText += '\n';
+fs.writeFileSync(`${dstDir}/${entryName.replace(/\.in$/, '.out')}`, swappedText);
