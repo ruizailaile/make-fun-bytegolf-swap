@@ -1,7 +1,9 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-const name = readdirSync('/input')[0];
-const text = readFileSync('/input/' + name, 'utf8');
+const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
+const name = readdirSync(inDir)[0];
+const text = readFileSync(inDir + '/' + name, 'utf8');
 
 function swapPairs(line: string): string {
   const chars = [...line];
@@ -15,4 +17,4 @@ function swapPairs(line: string): string {
 
 let answer = text.replace(/[^\n]+/g, swapPairs);
 if (answer !== '' && !answer.endsWith('\n')) answer += '\n';
-writeFileSync('/output/' + name.replace(/\.in$/, '.out'), answer);
+writeFileSync(outDir + '/' + name.replace(/\.in$/, '.out'), answer);
